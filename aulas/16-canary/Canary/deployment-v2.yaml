@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-v2
+  namespace: canary
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+      version: v2
+  template:
+    metadata:
+      labels:
+        app: nginx
+        version: v2
+    spec:
+      initContainers:
+      - name: init-content
+        image: busybox
+        command: ['sh', '-c', 'echo "v2" > /data/index.html']
+        volumeMounts:
+        - name: html
+          mountPath: /data
+        resources:
+          requests:
+            cpu: "10m"
+            memory: "16Mi"
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: html
+          mountPath: /usr/share/nginx/html
+        resources:
+          requests:
+            cpu: "50m"
+            memory: "64Mi"
+          limits:
+            cpu: "100m"
+            memory: "128Mi"
+      volumes:
+      - name: html
+        emptyDir: {}

@@ -1,0 +1,23 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: backend01-policy
+  namespace: np
+spec:
+  podSelector:
+    matchLabels:
+      app: backend01
+  policyTypes:
+  - Ingress
+  ingress:
+  - from:
+    - podSelector:
+        matchLabels:
+          app: frontend
+
+    - podSelector:
+        matchLabels:
+          app: backend02          
+    ports:
+    - protocol: TCP
+      port: 80

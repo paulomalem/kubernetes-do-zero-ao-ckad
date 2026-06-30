@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app02
+  namespace: app02
+  labels:
+    app: app02
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: app02
+  template:
+    metadata:
+      labels:
+        app: app02
+    spec:
+      containers:
+      - name: app02
+        image: hashicorp/http-echo:latest
+        args:
+        - "-text=Olá, eu sou a App02!"
+        ports:
+        - containerPort: 5678
+        resources: {}

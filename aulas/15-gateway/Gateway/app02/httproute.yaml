@@ -1,0 +1,15 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app02-route
+  namespace: app02
+spec:
+  parentRefs:
+  - name: ckad-gateway
+    namespace: nginx-gateway
+  hostnames:
+  - "app02.127.0.0.1.nip.io"
+  rules:
+  - backendRefs:
+    - name: app02-svc
+      port: 6000

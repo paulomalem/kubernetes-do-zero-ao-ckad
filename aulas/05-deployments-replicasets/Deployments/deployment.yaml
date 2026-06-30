@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: xpto-deployment
+  name: xpto-deployment
+  namespace: xpto
+spec:
+  replicas: 10
+  selector:
+    matchLabels:
+      app: xpto-deployment
+  template:
+    metadata:
+      labels:
+        app: xpto-deployment
+    spec:
+      containers:
+      - image: nginx:latest
+        name: xpto

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: ephemeral-container
+  labels:
+    run: ephemeral-container
+spec:
+  volumes:
+    - name: logs
+      emptyDir: {}
+
+  containers:
+  - name: core-container
+    image: busybox
+    command: ["sh", "-c", "while true; do echo \" Log gerado na data $(date) \" && echo \"$(date) ---- log xpto...\" >> /logs/application.log; sleep 2; done"]
+    volumeMounts:
+    - name: logs
+      mountPath: /logs
+    resources: {}
+
+# k debug -it ephemeral-container --image=busybox --target=core-container

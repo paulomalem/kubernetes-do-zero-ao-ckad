@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sidecar
+  labels:
+    run: sidecar
+spec:
+  volumes:
+    - name: logs
+      emptyDir: {}
+
+  containers:
+  - name: core-container
+    image: busybox
+    command: ["sh", "-c", "while true; do echo \" Log gerado na data $(date) \" && echo \"$(date) ---- log xpto...\" >> /logs/application.log; sleep 2; done"]
+    volumeMounts:
+    - name: logs
+      mountPath: /logs
+    resources: {}
+
+  - name: sidecar
+    image: busybox
+    command: ["sh", "-c", "tail -f /logs/application.log"]
+    volumeMounts:
+    - name: logs
+      mountPath: /logs
+    resources: {}    
+
+
+# core-container
+#   gerar logs (eventos) /logs/application.log
+
+# sidecar (simulação de um collector de logs)
+#   ler os logs gerados pelo core-container
+
+#   processador/sanitização
+#   envio para um centralizador de logs

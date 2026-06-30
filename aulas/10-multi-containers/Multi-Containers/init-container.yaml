@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: init-container
+  labels:
+    run: init-container
+spec:
+
+  volumes:
+    - name: data
+      emptyDir: {}
+
+  initContainers:
+    - name: preparador
+      image: busybox
+      command: ["sh", "-c", "echo 'iniciando init container' && echo 'configuração pronta (init-container)' > /data/config.txt && sleep 20"]     
+      volumeMounts:
+      - name: data
+        mountPath: /data
+
+  containers:
+  - name: core-container
+    image: busybox
+    command: ["sh", "-c", "echo 'configuração lida pelo container-core:' && cat /data/config.txt && sleep 10000"]
+    volumeMounts:
+    - name: data
+      mountPath: /data
+    resources: {}

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: app01
+  name: app01
+  namespace: app01
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: app01
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: app01
+    spec:
+      containers:
+      - image: nginx:latest
+        name: app01
+        resources: {}

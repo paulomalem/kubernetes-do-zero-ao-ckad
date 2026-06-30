@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: ckad
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 3
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # Aguarda até 30s após o SIGTERM antes de enviar SIGKILL
+      terminationGracePeriodSeconds: 30
+      containers:
+      - name: backend
+        image: ckad-backend:v2
+        ports:
+        - containerPort: 8000
+        # EnvVars, ConfigMap e Secrets
+        env:
+        # Injeta metadados do próprio pod como env var
+        # Nome do POD
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        # Nome do Namespace
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        envFrom:
+        - secretRef:
+            name: backend-secret
+        - configMapRef:
+            name: backend-config
+        # Resources
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 200m
+            memory: 256Mi
+        # preStop é executado ANTES do SIGTERM
+        # Garantia de que o endpoint seja removido do Service antes de parar
+        lifecycle:
+          preStop:
+            exec:
+              command: ["sh", "-c", "sleep 5"]
+
+        startupProbe:
+          httpGet:
+            path: /health/startup
+            port: 8000
+          # 60s para o container iniciar
+          failureThreshold: 12
+          periodSeconds: 5
+
+        readinessProbe:
+          httpGet:
+            path: /health/ready
+            port: 8000
+          initialDelaySeconds: 2
+          periodSeconds: 10
+          failureThreshold: 3
+
+        livenessProbe:
+          httpGet:
+            path: /health/live
+            port: 8000
+          initialDelaySeconds: 20
+          periodSeconds: 15
+          failureThreshold: 3

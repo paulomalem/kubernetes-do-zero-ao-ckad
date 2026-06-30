@@ -1,0 +1,14 @@
+Criar namespace com as labels
+
+    k create ns seguro
+
+    k label namespace seguro \
+        pod-security.kubernetes.io/enforce=restricted \
+        pod-security.kubernetes.io/warn=restricted \
+        pod-security.kubernetes.io/audit=restricted
+
+Como eu subo uma aplicação em um namespace com essas regras?
+
+1- Tentar aplicar manifesto e ver os erros.
+2- Procurar plavra chave na documentação 
+3- Resolver por partes

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-envvar
+  namespace: envvars
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-envvar
+  template:
+    metadata:
+      labels:
+        app: test-envvar
+    spec:
+      containers:
+      - image: nginx
+        name: test-envvar
+        envFrom:
+        - configMapRef:
+            name: app-config        
+        - secretRef:
+            name: app-secret

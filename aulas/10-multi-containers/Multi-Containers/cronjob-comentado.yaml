@@ -1,0 +1,93 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: xpto-diario
+  namespace: xpto
+  labels:
+    app: xpto
+
+spec:
+  # Sintaxe cron padrão (igual crontab do Linux):
+  #
+  #   ┌─────────── minuto       (0–59)
+  #   │ ┌───────── hora         (0–23)
+  #   │ │ ┌─────── dia do mês   (1–31)
+  #   │ │ │ ┌───── mês          (1–12)
+  #   │ │ │ │ ┌─── dia da semana (0–6, 0=domingo)
+  #   │ │ │ │ │
+  #   * * * * *
+  #
+  # Exemplos comuns:
+  #   "0 6 * * *"     > todo dia às 6h da manhã
+  #   "*/5 * * * *"   > a cada 5 minutos
+  #   "0 0 1 * *"     > todo dia 1 do mês à meia-noite
+  #   "0 9 * * 1-5"   > às 9h de segunda a sexta
+  schedule: "0 6 * * *"
+
+  # Allow:   deixa rodar em paralelo (default)
+  # Forbid:  pula a execução se o anterior ainda estiver ativo
+  # Replace: cancela o anterior e inicia o novo
+  concurrencyPolicy: Forbid
+
+  # Se true, o CronJob não dispara nenhuma execução enquanto suspenso.
+  # Útil para pausar temporariamente sem deletar o CronJob.
+  # Default: false
+  suspend: false
+
+  # Tolerância (em segundos) para iniciar um Job que passou do horário agendado.
+  # Se o scheduler estava fora do ar, Jobs com atraso maior que esse valor são ignorados.
+  # Default: sem limite (tenta executar o que ficou para trás).
+  startingDeadlineSeconds: 300
+
+  # Quantos Jobs concluídos com sucesso manter no histórico.
+  # Default: 3. Esses Jobs (e seus pods) ficam visíveis para inspeção de logs.
+  successfulJobsHistoryLimit: 3
+
+  # Quantos Jobs com falha manter no histórico.
+  # Default: 1.
+  failedJobsHistoryLimit: 1
+
+  # Template do Job criado a cada disparo do CronJob.
+  # Exatamente um spec de Job - os mesmos campos de job-comentado.yaml se aplicam aqui.
+  jobTemplate:
+    spec:
+      # Tentativas antes de marcar o Job filho como Failed.
+      backoffLimit: 2
+
+      # Tempo máximo por execução.
+      activeDeadlineSeconds: 90
+
+      # Limpeza automática do Job filho após conclusão.
+      ttlSecondsAfterFinished: 3600
+
+      template:
+        spec:
+          # OBRIGATÓRIO: Never, OnFailure, Always
+          restartPolicy: Never
+
+          containers:
+            - name: xpto
+              image: busybox
+              command: ["sh", "-c"]
+              args:
+                - |
+                  echo "Executado em: $(date)"
+                  sleep 4
+                  echo "Concluído"
+
+              resources:
+                requests:
+                  cpu: "50m"
+                  memory: "32Mi"
+                limits:
+                  cpu: "100m"
+                  memory: "64Mi"
+
+# CronJob  >  cria  >  Job  >  cria  >  Pod
+#
+# Cada disparo do CronJob gera um Job filho com nome automático:
+# Cada Job filho gera seu(s) Pod(s):
+#
+# DISPARAR MANUALMENTE (sem esperar o schedule)
+# -----------------------------------------------
+# kubectl create job teste-manual --from=cronjob/xpto-diario -n xpto

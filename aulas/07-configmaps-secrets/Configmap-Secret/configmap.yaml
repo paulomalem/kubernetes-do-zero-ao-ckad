@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: envvars
+data:
+  CONFIG01: config1
+  CONFIG02: config2

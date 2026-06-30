@@ -1,0 +1,75 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: xpto
+  namespace: xpto
+  labels:
+    app: xpto
+spec:
+  # Quantas execuções bem-sucedidas (exit 0) são necessárias para o Job ser considerado concluído.
+  # Default: 1. Com completions: 3, o Job só termina quando 3 pods completarem com sucesso.
+  completions: 4
+
+  # Quantos pods podem rodar ao mesmo tempo.
+  # Default: 1. Com parallelism: 2, dois pods rodam em paralelo até atingir completions.
+  parallelism: 2
+
+  # Quantas vezes o Kubernetes vai tentar subir o pod antes de marcar o Job como Failed.
+  # Default: 6. Cada pod que falha conta como uma tentativa.
+  backoffLimit: 4
+
+  # Tempo máximo (em segundos) que o Job pode ficar ativo.
+  # Se atingir o limite antes de completar, o Job é encerrado como Failed.
+  # Útil para evitar jobs presos rodando para sempre.
+  activeDeadlineSeconds: 120
+
+  # Por quanto tempo (em segundos) manter o Job após ele terminar (sucesso ou falha).
+  # Após esse período o Job e seus pods são deletados automaticamente.
+  # Se omitido, o Job fica indefinidamente (até deletar manualmente).
+  ttlSecondsAfterFinished: 60
+
+  # Template do Pod - mesma estrutura de spec.template de um Deployment.
+  template:
+    metadata:
+      labels:
+        app: xpto
+    spec:
+      # OBRIGATÓRIO em Jobs. Diferente de Deployment (que usa Always).
+      # Never:     o pod não é reiniciado se falhar - o Job cria um novo pod.
+      # OnFailure: o mesmo pod é reiniciado em caso de falha.
+      # Always:    Causaria loop infinito mesmo após completar (NÃO USAR).
+      restartPolicy: Never
+
+      containers:
+        - name: xpto
+          image: busybox
+
+          # Comando executado pelo container.
+          # Em Jobs é comum usar command diretamente em vez de depender do ENTRYPOINT da imagem.
+          command: ["sh", "-c"]
+          args:
+            - |
+              echo "- iniciando -"
+              echo "Pod: $POD_NAME"
+              echo "processando..."
+              sleep 5
+              echo "- Concluído com sucesso -"
+
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+
+# Pending    > aguardando scheduling
+# Running    > container executando
+# Completed  > terminou com exit 0 (sucesso)
+# Error      > terminou com exit != 0 (falha)

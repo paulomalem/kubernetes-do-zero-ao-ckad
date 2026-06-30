@@ -1,0 +1,11 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: backend-pdb
+  namespace: ckad
+spec:
+  # Como nosso cenário tem 3 réplicas, o minAvailable setado como 2, o Kubernetes só permite derrubar 1 pod por vez
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: backend

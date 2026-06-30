@@ -1,0 +1,23 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backup-simulator
+  namespace: default
+spec:
+  schedule: "*/1 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+          - name: backup
+            image: busybox:1.36
+            command:
+            - sh
+            - -c
+            - |
+              echo "Iniciando backup..."
+              date
+              sleep 30
+              echo "Backup finalizado!"

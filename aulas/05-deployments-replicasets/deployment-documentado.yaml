@@ -1,0 +1,18 @@
+apiVersion: apps/v1       # API que gerencia Deployments
+kind: Deployment          # tipo do recurso
+metadata:
+  name: nginx             # nome do Deployment
+  namespace: xpto         # namespace onde será criado
+spec:
+  replicas: 10            # quantidade de Pods desejados
+  selector:
+    matchLabels:
+      app: nginx          # quais Pods este Deployment gerencia
+  template:               # template para criação dos Pods
+    metadata:
+      labels:
+        app: nginx        # label dos Pods - deve coincidir com selector
+    spec:
+      containers:
+        - name: nginx     # nome do container dentro do Pod
+          image: nginx:latest  # imagem e versão a ser executada

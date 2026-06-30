@@ -1,0 +1,60 @@
+1-
+    Namespace: frontend
+        k create ns frontend
+    Namespace: backend
+        k create ns backend
+    ServiceAccount: frontend-sa
+        k create sa frontend-sa
+    ServiceAccount: backend-sa
+        k create sa backend-sa
+
+2- 
+    Frontend precisa acessar pods, services e configmaps (namespace frontend)
+
+    Criar uma role
+        k create role frontend-role --verb=get --verb=list --verb=watch --resource=pods,services,configmaps -n frontend
+
+    Fazer o Binding com ServiceAccount
+        k create rolebinding frontend-binding --role=frontend-role --serviceaccount=frontend:frontend-sa -n frontend
+    
+    Validação:
+        Sucesso:
+            k auth can-i list pods -n frontend --as=system:serviceaccount:frontend:frontend-sa
+        Falha:
+            k auth can-i list pods -n backend --as=system:serviceaccount:frontend:frontend-sa
+
+3- 
+    Backend precisa das mesmas permissões que o frontend, porém com acesso a secrets. (secrets adicional)
+
+    Criar uma CluserRole (Apenas para teste e demonstração de utilização de ClusterRole por namespace)
+        k create clusterrole backend-role --verb=get --verb=list --verb=watch --resource=pods,services,configmaps,secrets
+
+    Binding:
+        k create rolebinding backend-binding --clusterrole=backend-role --serviceaccount=backend:backend-sa -n backend
+
+    Validação:
+        Sucesso:
+            k auth can-i list pods -n backend --as=system:serviceaccount:backend:backend-sa
+        Falha:
+            k auth can-i list pods -n frontend --as=system:serviceaccount:backend:backend-sa
+
+4- 
+    Time de SRE precisa listar todos os pods do cluster kubernetes e também analisar os nodes
+
+    Criar uma serviceaccount
+        k create ns sre
+        k create sa sre-sa
+
+    Criar uma Cluster Role
+        k create clusterrole sre-role --verb=get --verb=list --verb=watch --resource=pods,nodes,namespaces
+
+    Criar uma ClusterRoleBinding
+        k create clusterrolebinding sre-binding --clusterrole=sre-role --serviceaccount=sre:sre-sa
+        
+    Validação:
+
+        Sucesso:
+            k auth can-i list pods -n backend --as=system:serviceaccount:sre:sre-sa
+            k auth can-i list pods -n frontend --as=system:serviceaccount:sre:sre-sa
+        Falha:
+            k auth can-i list pods -n frontend --as=system:serviceaccount:backend:backend-sa        

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    run: multi-container
+  name: multi-container
+spec:
+  containers:
+  - image: nginx
+    name: nginx
+
+  - name: http-echo
+    image: hashicorp/http-echo
+    args:
+      - "-text=Meu primeiro multi container"
